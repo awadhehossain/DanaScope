@@ -1,0 +1,27 @@
+# ---------- Data: never push audio ----------
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.wav
+*.zip
+
+# ---------- Trained models (rebuilt by running the scripts) ----------
+results/saved_models/*
+!results/saved_models/.gitkeep
+
+# ---------- Python ----------
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# ---------- Secrets ----------
+kaggle.json
+.env
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
