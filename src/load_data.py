@@ -34,8 +34,8 @@ def scan_wingbeats(root):
             if species is None:
                 skipped += 1
                 continue
-            # the folder right under the species folder = recording session
-            group = parts[idx + 1] if idx + 1 < len(parts) - 1 else "all"
+            # the folder holding the file = recording session (D_yy_mm_dd_hh_mm_ss)
+            group = parts[-2] if len(parts) > 1 else "all"
             rows.append({
                 "path": path.relative_to(ROOT).as_posix(),
                 "species": species,

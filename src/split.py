@@ -21,22 +21,27 @@ def feature_columns(df):
     return [c for c in df.columns if c not in META_COLS]
 
 
+def sessions(df):
+    """Recording session of each clip = the folder that holds the file, e.g. D_17_02_09_17_25_50."""
+    return df["species"] + "/" + df["path"].str.rsplit("/", n=2).str[-2]
+
+
 def split_indices(df):
     """
     Train/test row indices, identical for every model and both tasks.
-    Clips from the same recording group stay on one side (no leakage) when
-    there are enough groups; otherwise a normal stratified split is used.
+    Clips from the same recording session stay on one side (no leakage) when
+    there are enough sessions; otherwise a normal stratified split is used.
     """
     n_splits = round(1 / TEST_SIZE)                  # 0.2 -> 5 folds -> 1 fold for test
-    groups_per_species = df.groupby("species")["group"].nunique()
+    groups = sessions(df)
+    groups_per_species = groups.groupby(df["species"]).nunique()
     if groups_per_species.min() >= n_splits:
         sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=SEED)
-        train_idx, test_idx = next(sgkf.split(df, df["species"], groups=df["group"]))
+        train_idx, test_idx = next(sgkf.split(df, df["species"], groups=groups))
         return train_idx, test_idx, "grouped by recording session"
     train_idx, test_idx = train_test_split(
         df.index.to_numpy(), test_size=TEST_SIZE, stratify=df["species"], random_state=SEED)
     return train_idx, test_idx, "stratified random (not enough recording groups to group)"
-
 
 def load_split(task="species", return_groups=False):
     """
@@ -51,7 +56,8 @@ def load_split(task="species", return_groups=False):
     y = df[TASKS[task]]
     out = (X.iloc[train_idx], X.iloc[test_idx], y.iloc[train_idx], y.iloc[test_idx])
     if return_groups:
-        out += (df["group"].iloc[train_idx], df["group"].iloc[test_idx])
+        groups = sessions(df)
+        out += (groups.iloc[train_idx], groups.iloc[test_idx])
     return out
 
 
